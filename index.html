@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repurpose Engine — One Idea. Every Platform.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --ink-soft: #3a3830;
+    --ink-muted: #7a7568;
+    --cream: #faf8f4;
+    --cream-dark: #f0ece4;
+    --rule: #e0dbd0;
+    --orange: #c8491a;
+    --orange-hover: #a83a10;
+    --orange-light: #fde8e0;
+    --green: #1a5c3a;
+    --green-light: #e4f0ea;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); font-family: 'Source Sans 3', sans-serif; font-size: 18px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(200,73,26,0.35); } 70% { box-shadow: 0 0 0 12px rgba(200,73,26,0); } }
+
+  .fade1 { animation: fadeUp 0.65s 0s both; }
+  .fade2 { animation: fadeUp 0.65s 0.12s both; }
+  .fade3 { animation: fadeUp 0.65s 0.24s both; }
+  .fade4 { animation: fadeUp 0.65s 0.36s both; }
+
+  /* NAV */
+  nav { background: var(--ink); padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+  .nav-logo span { color: #f0a060; }
+  .nav-pill { background: var(--orange); color: #fff; padding: 9px 22px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+  .nav-pill:hover { background: var(--orange-hover); }
+
+  /* TOPBAR */
+  .topbar { background: var(--orange); color: #fff; text-align: center; padding: 10px 20px; font-size: 14px; font-weight: 500; }
+  .topbar strong { font-weight: 700; }
+
+  /* HERO */
+  .hero { max-width: 800px; margin: 0 auto; padding: 88px 40px 72px; text-align: center; }
+  .eyebrow { display: inline-block; background: var(--orange-light); color: var(--orange); font-size: 12px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 28px; }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(40px, 6vw, 68px); font-weight: 900; line-height: 1.08; letter-spacing: -1.5px; margin-bottom: 24px; }
+  h1 em { font-style: italic; color: var(--orange); }
+  .hero-lead { font-size: 19px; color: var(--ink-soft); max-width: 560px; margin: 0 auto 40px; line-height: 1.6; }
+  .btn-big { display: inline-block; background: var(--orange); color: #fff; padding: 18px 44px; border-radius: 8px; font-size: 17px; font-weight: 600; text-decoration: none; animation: pulse 2.5s infinite; transition: background 0.2s, transform 0.15s; }
+  .btn-big:hover { background: var(--orange-hover); transform: translateY(-2px); animation: none; }
+  .hero-fine { font-size: 13px; color: var(--ink-muted); margin-top: 14px; }
+
+  /* STATS BAR */
+  .stats { background: var(--ink); padding: 32px 40px; display: flex; align-items: center; justify-content: center; gap: 56px; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-n { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: #f0a060; display: block; }
+  .stat-l { font-size: 13px; color: #999; }
+  .stat-div { width: 1px; height: 36px; background: #333; }
+
+  /* SECTIONS */
+  .section { padding: 88px 40px; }
+  .section.dark { background: var(--ink); }
+  .section.tinted { background: var(--cream-dark); }
+  .container { max-width: 860px; margin: 0 auto; }
+  .container-wide { max-width: 1060px; margin: 0 auto; }
+
+  .kicker { font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); margin-bottom: 12px; display: block; }
+  .dark .kicker { color: #f0a060; }
+  h2 { font-family: 'Playfair Display', serif; font-size: clamp(30px, 4vw, 46px); font-weight: 700; line-height: 1.15; letter-spacing: -0.8px; margin-bottom: 18px; }
+  h2 em { font-style: italic; color: var(--orange); }
+  .dark h2 { color: #fff; }
+  .dark h2 em { color: #f0a060; }
+  .section-lead { font-size: 18px; color: var(--ink-soft); max-width: 600px; line-height: 1.65; }
+  .dark .section-lead { color: #aaa; }
+
+  /* PROBLEM */
+  .pain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 48px; }
+  .pain-card { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 28px; position: relative; }
+  .pain-card::after { content: "✕"; position: absolute; top: 20px; right: 20px; color: #ddd; font-size: 14px; font-weight: 700; }
+  .pain-card h3 { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .pain-card p { font-size: 15px; color: var(--ink-muted); line-height: 1.6; }
+
+  /* HOW IT WORKS */
+  .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 36px; margin-top: 56px; }
+  .step { text-align: center; }
+  .step-dot { width: 50px; height: 50px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #fff; margin: 0 auto 20px; }
+  .step h3 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .step p { font-size: 15px; color: var(--ink-soft); line-height: 1.6; }
+
+  /* OUTPUTS */
+  .outputs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; margin-top: 48px; }
+  .output-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 22px 18px; transition: background 0.2s; }
+  .output-card:hover { background: rgba(255,255,255,0.12); }
+  .output-card .oc-icon { font-size: 26px; margin-bottom: 10px; }
+  .output-card h3 { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .output-card p { color: #888; font-size: 13px; line-height: 1.5; }
+
+  /* TIME SAVE */
+  .time-grid { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 20px; align-items: center; margin-top: 56px; }
+  .time-col { border-radius: 14px; padding: 32px; }
+  .time-col.before { background: #fff; border: 1px solid var(--rule); }
+  .time-col.after { background: var(--green); }
+  .time-tag { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 600; opacity: 0.55; margin-bottom: 14px; display: block; }
+  .time-col.after .time-tag { color: #fff; }
+  .time-col h3 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .time-col.after h3 { color: #fff; }
+  .time-list { list-style: none; }
+  .time-list li { font-size: 15px; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.07); color: var(--ink-soft); display: flex; align-items: center; gap: 10px; }
+  .time-col.after .time-list li { color: rgba(255,255,255,0.85); border-color: rgba(255,255,255,0.15); }
+  .time-list li:last-child { border: none; font-weight: 700; }
+  .time-col.after .time-list li:last-child { color: #fff; }
+  .time-vs { text-align: center; font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; color: var(--ink-muted); }
+
+  /* PSYCHOLOGY */
+  .psych-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; margin-top: 52px; }
+  .stat-rows { display: flex; flex-direction: column; gap: 28px; }
+  .stat-row { display: flex; align-items: flex-start; gap: 20px; }
+  .big-num { font-family: 'Playfair Display', serif; font-size: 44px; font-weight: 900; color: var(--orange); line-height: 1; min-width: 110px; }
+  .stat-row h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .stat-row p { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
+  .psych-box { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 32px; }
+  .psych-box h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 22px; }
+  .check-list { list-style: none; }
+  .check-list li { font-size: 15px; color: var(--ink-soft); padding: 11px 0; border-bottom: 1px solid var(--rule); line-height: 1.5; display: flex; gap: 12px; align-items: flex-start; }
+  .check-list li:last-child { border: none; }
+  .check-list li::before { content: "✓"; color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 22px; margin-top: 52px; }
+  .feat { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 28px; transition: transform 0.2s, box-shadow 0.2s; }
+  .feat:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(0,0,0,0.07); }
+  .feat-icon { font-size: 26px; margin-bottom: 14px; }
+  .feat h3 { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .feat p { font-size: 15px; color: var(--ink-muted); line-height: 1.6; }
+
+  /* WHO IT'S FOR */
+  .who-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 16px; margin-top: 48px; }
+  .who-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 22px 20px; }
+  .who-icon { font-size: 24px; margin-bottom: 10px; }
+  .who-card h3 { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .who-card p { color: #888; font-size: 13px; line-height: 1.5; }
+
+  /* PRICING */
+  .pricing-wrap { max-width: 500px; margin: 52px auto 0; }
+  .pricing-card { background: var(--ink); border-radius: 18px; padding: 44px 40px; text-align: center; position: relative; box-shadow: 0 24px 64px rgba(0,0,0,0.18); }
+  .pricing-badge { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 18px; border-radius: 100px; white-space: nowrap; }
+  .pricing-plan { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #777; margin-bottom: 20px; margin-top: 8px; }
+  .price-row { display: flex; align-items: baseline; justify-content: center; gap: 16px; margin-bottom: 8px; }
+  .price-now { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 900; color: #f0a060; line-height: 1; }
+  .price-now sup { font-size: 28px; vertical-align: top; margin-top: 12px; display: inline-block; }
+  .price-was { font-size: 22px; color: #555; text-decoration: line-through; }
+  .price-note { font-size: 14px; color: #777; margin-bottom: 32px; }
+  .pricing-list { list-style: none; margin-bottom: 36px; text-align: left; }
+  .pricing-list li { font-size: 15px; color: #ccc; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+  .pricing-list li:last-child { border: none; }
+  .pricing-list li::before { content: "✓"; color: #6dba8a; font-weight: 700; flex-shrink: 0; }
+  .btn-checkout { display: block; background: var(--orange); color: #fff; padding: 18px; border-radius: 8px; font-size: 17px; font-weight: 700; text-decoration: none; transition: background 0.2s, transform 0.15s; animation: pulse 2.5s infinite; }
+  .btn-checkout:hover { background: var(--orange-hover); transform: translateY(-2px); animation: none; }
+  .pricing-guarantee { font-size: 13px; color: #666; margin-top: 18px; }
+
+  /* FAQ */
+  .faq-wrap { max-width: 700px; margin-top: 48px; }
+  .faq-item { border-bottom: 1px solid var(--rule); }
+  .faq-q { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; padding: 22px 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; user-select: none; }
+  .faq-toggle { font-size: 22px; color: var(--orange); flex-shrink: 0; transition: transform 0.2s; }
+  .faq-a { font-size: 16px; color: var(--ink-soft); line-height: 1.7; padding-bottom: 22px; display: none; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+  /* FINAL CTA */
+  .final { background: var(--ink); padding: 100px 40px; text-align: center; }
+  .final h2 { color: #fff; }
+  .final h2 em { color: #f0a060; }
+  .final p { color: #aaa; font-size: 18px; max-width: 500px; margin: 18px auto 40px; }
+
+  /* FOOTER */
+  footer { background: #080807; padding: 28px 40px; text-align: center; font-size: 13px; color: #555; }
+  footer a { color: #777; text-decoration: none; margin: 0 12px; }
+  footer a:hover { color: #aaa; }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .section { padding: 60px 20px; }
+    .hero { padding: 56px 20px 48px; }
+    .pain-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .psych-grid { grid-template-columns: 1fr; }
+    .time-grid { grid-template-columns: 1fr; }
+    .time-vs { display: none; }
+    .stats { gap: 28px; padding: 24px 20px; }
+    .stat-div { display: none; }
+    .pricing-card { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  🔥 Launch price: <strong>$39</strong> — goes up to $67 soon. Get in now.
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Repurpose<span>Engine</span></div>
+  <a href="#pricing" class="nav-pill">Get Access →</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow fade1">For creators who are tired of starting from scratch</div>
+  <h1 class="fade2">You already have<br>the content.<br><em>Stop rewriting it.</em></h1>
+  <p class="hero-lead fade3">Drop one idea into Repurpose Engine and get a Thread, an X post, an Instagram caption, a carousel, a blog post, a newsletter, a YouTube script, or a podcast — in under 60 seconds. In your actual voice.</p>
+  <a href="#pricing" class="btn-big fade4">Get Lifetime Access for $39 →</a>
+  <p class="hero-fine fade4">One payment. Use forever. Price goes up to $67 soon.</p>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="stat-n">8</span><span class="stat-l">Platforms</span></div>
+  <div class="stat-div"></div>
+  <div class="stat"><span class="stat-n">60s</span><span class="stat-l">Idea to content</span></div>
+  <div class="stat-div"></div>
+  <div class="stat"><span class="stat-n">6</span><span class="stat-l">Thread formats</span></div>
+  <div class="stat-div"></div>
+  <div class="stat"><span class="stat-n">0</span><span class="stat-l">AI-sounding fluff</span></div>
+</div>
+
+<!-- PROBLEM -->
+<div class="section tinted">
+<div class="container">
+  <span class="kicker">The real problem</span>
+  <h2>It's not that you<br>don't have ideas.<br><em>It's the execution tax.</em></h2>
+  <p class="section-lead">Every time you want to post, you pay a tax. Rewriting. Reformatting. Starting over for a different platform. That tax is killing your consistency.</p>
+  <div class="pain-grid">
+    <div class="pain-card reveal">
+      <h3>You write once and stop there</h3>
+      <p>A great thought becomes one post. Then it dies. You know you should repurpose it — you just never do because starting over takes too long.</p>
+    </div>
+    <div class="pain-card reveal">
+      <h3>AI tools make you sound like everyone else</h3>
+      <p>You've tried ChatGPT. You've used other tools. The output always sounds the same — polished, safe, and completely not you. "In today's fast-paced world..." No.</p>
+    </div>
+    <div class="pain-card reveal">
+      <h3>Switching between platforms kills your flow</h3>
+      <p>A Thread needs a different brain than a newsletter. A carousel needs different thinking than a YouTube script. Switching formats all day drains you faster than creating.</p>
+    </div>
+    <div class="pain-card reveal">
+      <h3>You post inconsistently and hate yourself for it</h3>
+      <p>Consistency is the whole game. But when each post takes 45 minutes to write, "post every day" isn't a strategy — it's a fantasy.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section">
+<div class="container">
+  <span class="kicker">How it works</span>
+  <h2>Three steps.<br><em>Genuinely, that's it.</em></h2>
+  <p class="section-lead">No tutorials. No prompting knowledge needed. No figuring it out.</p>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-dot">1</div>
+      <h3>Drop your idea or content in</h3>
+      <p>A rough thought. A voice memo transcript. An existing blog post. Even one sentence. The engine works with whatever you give it.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-dot">2</div>
+      <h3>Pick your platform and format</h3>
+      <p>Choose where it's going. Choose how it should look. Long-form thread, carousel, newsletter, script — you decide, it builds.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-dot">3</div>
+      <h3>Copy and post</h3>
+      <p>Your content is ready. Written in your voice, for your platform. Copy it, tweak it if you want, and hit post.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- OUTPUTS -->
+<div class="section dark">
+<div class="container-wide">
+  <div class="container">
+    <span class="kicker">What it generates</span>
+    <h2>One idea.<br><em>Eight pieces of content.</em></h2>
+    <p class="section-lead">Every platform you're trying to show up on — covered.</p>
+  </div>
+  <div class="outputs-grid" style="margin-top:48px">
+    <div class="output-card reveal">
+      <div class="oc-icon">🧵</div>
+      <h3>Threads Posts</h3>
+      <p>6 formats — listicles, transformations, contrast posts, one-liners, and more.</p>
+    </div>
+    <div class="output-card reveal">
+      <div class="oc-icon">𝕏</div>
+      <h3>X / Twitter</h3>
+      <p>Same formats, tuned for 280 characters and X's faster scroll speed.</p>
+    </div>
+    <div class="output-card reveal">
+      <div class="oc-icon">📸</div>
+      <h3>Instagram Caption</h3>
+      <p>Hook in the first line, body, hashtags at the end. Ready to paste.</p>
+    </div>
+    <div class="output-card reveal">
+      <div class="oc-icon">🎠</div>
+      <h3>Instagram Carousel</h3>
+      <p>Slide-by-slide. Every slide earns the swipe. Cover hook, body, CTA last.</p>
+    </div>
+    <div class="output-card reveal">
+      <div class="oc-icon">✍️</div>
+      <h3>Blog Post</h3>
+      <p>Full long-form article. Real hook, conversational headers, ending that lands.</p>
+    </div>
+    <div class="output-card reveal">
+      <div class="oc-icon">▶️</div>
+      <h3>YouTube Script</h3>
+      <p>Spoken word, camera-ready. No intros. Starts mid-thought like a real creator.</p>
+    </div>
+    <div class="output-card reveal">
+      <div class="oc-icon">📩</div>
+      <h3>Newsletter</h3>
+      <p>Subject line plus email body. Reads like a personal message, not a broadcast.</p>
+    </div>
+    <div class="output-card reveal">
+      <div class="oc-icon">🎙️</div>
+      <h3>Podcast Script</h3>
+      <p>Written for the ear. Natural rhythm, cue markers, ready to record.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PSYCHOLOGY -->
+<div class="section tinted">
+<div class="container">
+  <span class="kicker">The science behind the problem</span>
+  <h2>Your brain isn't built<br>for <em>context switching.</em></h2>
+  <p class="section-lead">Psychologists call it cognitive switching cost. Every time you shift between creative modes, you lose output, momentum, and energy. Repurpose Engine removes that entirely.</p>
+  <div class="psych-grid">
+    <div class="stat-rows">
+      <div class="stat-row reveal">
+        <div class="big-num">40%</div>
+        <div>
+          <h4>Productivity lost to task switching</h4>
+          <p>Jumping between blog brain, thread brain, and email brain costs you nearly half your creative output every single day.</p>
+        </div>
+      </div>
+      <div class="stat-row reveal">
+        <div class="big-num">3hrs</div>
+        <div>
+          <h4>Average time saved per content batch</h4>
+          <p>What used to take a full afternoon — writing for four platforms — now takes under 10 minutes.</p>
+        </div>
+      </div>
+      <div class="stat-row reveal">
+        <div class="big-num">23min</div>
+        <div>
+          <h4>To fully refocus after one interruption</h4>
+          <p>Every time you stop to reformat for a new platform, that's 23 minutes of deep focus gone.</p>
+        </div>
+      </div>
+    </div>
+    <div class="psych-box reveal">
+      <h3>What creators actually waste time on:</h3>
+      <ul class="check-list">
+        <li>Rewriting the same idea four different ways for four different platforms</li>
+        <li>Staring at a blank doc wondering how to even start a thread</li>
+        <li>Editing AI output that sounds nothing like them</li>
+        <li>Deciding which format works best for which piece of content</li>
+        <li>Losing the energy of the original idea in translation</li>
+        <li>Posting less because the friction is just too high</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TIME COMPARE -->
+<div class="section">
+<div class="container">
+  <span class="kicker">Time comparison</span>
+  <h2>This isn't vague<br><em>"saves you time"</em> marketing.</h2>
+  <p class="section-lead">Here's the actual breakdown of creating content for one idea across platforms.</p>
+  <div class="time-grid">
+    <div class="time-col before reveal">
+      <span class="time-tag">Without Repurpose Engine</span>
+      <h3>One idea across platforms</h3>
+      <ul class="time-list">
+        <li>📝 Write blog post: 60–90 min</li>
+        <li>🧵 Turn into thread: 30 min</li>
+        <li>📸 Write IG caption: 15 min</li>
+        <li>🎠 Plan carousel slides: 25 min</li>
+        <li>📩 Write newsletter: 30 min</li>
+        <li>▶️ Script YouTube version: 45 min</li>
+        <li style="color:#c84040">Total: 3.5 – 4.5 hours</li>
+      </ul>
+    </div>
+    <div class="time-vs">VS</div>
+    <div class="time-col after reveal">
+      <span class="time-tag">With Repurpose Engine</span>
+      <h3>One idea across platforms</h3>
+      <ul class="time-list">
+        <li>💡 Drop idea in: 1 min</li>
+        <li>🧵 Generate thread: 30 sec</li>
+        <li>📸 Generate caption: 30 sec</li>
+        <li>🎠 Generate carousel: 30 sec</li>
+        <li>📩 Generate newsletter: 30 sec</li>
+        <li>▶️ Generate script: 30 sec</li>
+        <li>Total: under 10 minutes</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FEATURES -->
+<div class="section tinted">
+<div class="container">
+  <span class="kicker">What makes it different</span>
+  <h2>Built to sound<br><em>like you.</em> Not like AI.</h2>
+  <p class="section-lead">Every other tool writes for a generic audience. This one writes for yours — because you tell it exactly who you are and how you sound.</p>
+  <div class="features-grid">
+    <div class="feat reveal">
+      <div class="feat-icon">🎙️</div>
+      <h3>Your Voice, Not AI Voice</h3>
+      <p>Paste an example of how you write. The engine locks onto your tone, rhythm, and personality — and never breaks character.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="feat-icon">🚫</div>
+      <h3>Zero Fluff. Zero Filler.</h3>
+      <p>A banned phrases list is baked into every generation. "In today's world." "Let's dive in." "Game-changer." Gone. Never coming back.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="feat-icon">📐</div>
+      <h3>6 Thread Formats Built In</h3>
+      <p>Long-form listicle, transformation, 2x3 contrast, one-liner, Don't/Instead, Refute popular belief — each structurally correct from the start.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="feat-icon">📏</div>
+      <h3>Short, Medium, or Long</h3>
+      <p>You control the depth. Quick and punchy or full deep-dive — the engine scales to whatever you need right now.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="feat-icon">🔒</div>
+      <h3>Your Key, Your Privacy</h3>
+      <p>Nothing is stored. Your content, your API key, your ideas — all stay in your browser. We never see any of it.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="feat-icon">⚡</div>
+      <h3>No Learning Curve</h3>
+      <p>Drop idea in. Pick format. Generate. That's the entire workflow. No 47-step setup. No prompting tutorials. Just open it and go.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- WHO IT'S FOR -->
+<div class="section dark">
+<div class="container">
+  <span class="kicker">Who this is for</span>
+  <h2>If you create content,<br><em>this is for you.</em></h2>
+  <p class="section-lead">Doesn't matter what you talk about or how big your audience is. If you have ideas and not enough time to turn them into content — this is built for you.</p>
+  <div class="who-grid" style="margin-top:48px">
+    <div class="who-card reveal">
+      <div class="who-icon">🧠</div>
+      <h3>Coaches & Educators</h3>
+      <p>Turn your expertise into content across every platform without spending your whole day writing.</p>
+    </div>
+    <div class="who-card reveal">
+      <div class="who-icon">🏗️</div>
+      <h3>Founders & Builders</h3>
+      <p>Share what you're building in real time — threads, newsletters, scripts — without hiring a content team.</p>
+    </div>
+    <div class="who-card reveal">
+      <div class="who-icon">✍️</div>
+      <h3>Writers & Bloggers</h3>
+      <p>Squeeze more out of every piece you write. One article becomes eight different pieces of content.</p>
+    </div>
+    <div class="who-card reveal">
+      <div class="who-icon">📱</div>
+      <h3>Social Media Creators</h3>
+      <p>Stop the blank page paralysis. Generate threads, carousels, and captions in the time it takes to make coffee.</p>
+    </div>
+    <div class="who-card reveal">
+      <div class="who-icon">🎙️</div>
+      <h3>Podcasters & YouTubers</h3>
+      <p>Repurpose your episodes into written content across every platform automatically.</p>
+    </div>
+    <div class="who-card reveal">
+      <div class="who-icon">💡</div>
+      <h3>Anyone With Ideas</h3>
+      <p>You don't need a niche, a big following, or a content strategy. Just ideas. The engine does the rest.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PRICING -->
+<div class="section tinted" id="pricing">
+<div class="container">
+  <span class="kicker">Simple pricing</span>
+  <h2>One payment.<br><em>Yours forever.</em></h2>
+  <p class="section-lead">No monthly fees. No usage limits. No surprise charges. Pay $39 now and the tool is yours for life — including every update we ship after this.</p>
+  <div class="pricing-wrap">
+    <div class="pricing-card reveal">
+      <div class="pricing-badge">🔥 Launch Price — Limited Time</div>
+      <div class="pricing-plan">Lifetime Access · One-Time Payment</div>
+      <div class="price-row">
+        <div class="price-now"><sup>$</sup>39</div>
+        <div class="price-was">$67</div>
+      </div>
+      <p class="price-note">Price goes up to $67 when the launch window closes</p>
+      <ul class="pricing-list">
+        <li>All 8 content formats</li>
+        <li>All 6 thread formats</li>
+        <li>Voice & background matching</li>
+        <li>Short, Medium, and Long length control</li>
+        <li>Use your own Anthropic API key</li>
+        <li>100% browser-based — fully private</li>
+        <li>All future formats and platform updates</li>
+        <li>Lifetime access — pay once, done</li>
+      </ul>
+      <a href="https://shop.beacons.ai/biancadigitalmind/5fa878d6-d1ba-42a8-9b53-f6ef8ea9b20c" class="btn-checkout">Get Lifetime Access for $39 →</a>
+      <p class="pricing-guarantee">🔒 Secure checkout via Beacons · Instant access · Digital product — no refunds</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FAQ -->
+<div class="section">
+<div class="container">
+  <span class="kicker">Questions</span>
+  <h2>Straight answers.<br><em>No marketing speak.</em></h2>
+  <div class="faq-wrap">
+    <div class="faq-item open">
+      <div class="faq-q" onclick="toggleFaq(this)">Do I need a subscription? <span class="faq-toggle">+</span></div>
+      <div class="faq-a">No. One payment of $39 and the tool is yours forever. No monthly charges, no renewal emails, no "your plan is expiring" panic. The price goes up to $67 after the launch window closes — but once you're in, you're in for life at whatever you paid.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What API key do I need? <span class="faq-toggle">+</span></div>
+      <div class="faq-a">You need an Anthropic API key — free to get at console.anthropic.com. You pay Anthropic directly for usage, which typically costs a few cents per generation. Your key stays in your browser — we never see it, never store it, never touch it.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Will it actually sound like me? <span class="faq-toggle">+</span></div>
+      <div class="faq-a">Yes — if you fill in the voice section. Paste an example of how you write. Even one tweet or one paragraph is enough for the engine to lock onto your style. The more you give it, the more accurate it gets. Without the voice section it still produces quality content — just more neutral.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is my content private? <span class="faq-toggle">+</span></div>
+      <div class="faq-a">Completely. Everything runs in your browser. Your content goes from your screen to Anthropic's API and back — that's it. We have no server, no database, no way to see what you're writing. Your ideas are yours.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I get a refund? <span class="faq-toggle">+</span></div>
+      <div class="faq-a">Repurpose Engine is a digital product with instant access, so all sales are final — no refunds. If you have a technical issue that can't be resolved, reach out and we'll do everything we can to make it right.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How is this different from just using ChatGPT? <span class="faq-toggle">+</span></div>
+      <div class="faq-a">ChatGPT is a blank canvas. You have to know how to prompt it, which format to ask for, how to describe your voice, and how to keep it consistent every single time. Repurpose Engine has all of that built in. The format structures, the anti-fluff rules, the voice matching, the platform-specific instructions — all baked in. You drop your idea and get usable content out. No prompt engineering needed.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What if I'm not a big creator yet? <span class="faq-toggle">+</span></div>
+      <div class="faq-a">This is actually most useful when you're still growing — because consistency matters most at that stage and it's the hardest thing to maintain when you're doing everything yourself. The tool removes the friction so you can actually show up every day.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FINAL CTA -->
+<div class="final">
+  <h2>Your ideas deserve<br><em>to be everywhere.</em></h2>
+  <p>You already have the content. You just need something that gets it out fast — in your voice, across every platform, without the hours of rewriting.</p>
+  <a href="https://shop.beacons.ai/biancadigitalmind/5fa878d6-d1ba-42a8-9b53-f6ef8ea9b20c" class="btn-big">Get Repurpose Engine for $39 →</a>
+  <p class="hero-fine" style="color:#555;margin-top:14px">Lifetime access · One payment · $67 after launch</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p style="margin-bottom:10px">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Use</a>
+  </p>
+  <p>© 2025 Repurpose Engine by <a href="https://beacons.ai/biancadigitalmind" target="_blank">@biancadigitalmind</a>. All rights reserved.</p>
+</footer>
+
+<script>
+  function toggleFaq(el) {
+    var item = el.parentElement;
+    var open = item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(function(i){ i.classList.remove("open"); });
+    if (!open) item.classList.add("open");
+  }
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { e.target.classList.add("in"); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".reveal").forEach(function(el){ observer.observe(el); });
+</script>
+</body>
+</html>

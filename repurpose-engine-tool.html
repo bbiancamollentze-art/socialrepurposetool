@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repurpose Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #f5f2ed; font-family: 'Crimson Text', Georgia, serif; color: #1a1814; }
+
+    #header { background: #1a1814; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+    #logo { color: #f5f2ed; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+    #logo-sub { color: #888; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin-top: 1px; }
+    #api-btn { background: #c8491a; border: none; color: #f5f2ed; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-family: inherit; }
+    #api-btn.saved { background: transparent; border: 1px solid #3a3630; color: #7a7060; }
+
+    #modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; align-items: center; justify-content: center; }
+    #modal-overlay.open { display: flex; }
+    #modal { background: #fff; border-radius: 12px; padding: 32px; width: min(90vw, 440px); }
+    #modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    #modal p { font-size: 13px; color: #888; margin-bottom: 20px; line-height: 1.6; }
+    #api-key-input { width: 100%; background: #f5f2ed; border: 1px solid #ddd8d0; border-radius: 8px; padding: 12px; color: #1a1814; font-size: 13px; font-family: monospace; margin-bottom: 12px; outline: none; }
+    #api-error { color: #c8491a; font-size: 13px; margin-bottom: 10px; display: none; }
+    .modal-btns { display: flex; gap: 10px; }
+    .modal-btns button { flex: 1; border-radius: 8px; padding: 12px; cursor: pointer; font-size: 14px; font-family: inherit; }
+    #save-key-btn { background: #1a1814; color: #fff; border: none; }
+    #cancel-modal-btn { background: transparent; color: #888; border: 1px solid #ddd; }
+
+    #main { max-width: 820px; margin: 0 auto; padding: 44px 24px 80px; }
+    .section { margin-bottom: 36px; }
+    .section-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #8a8070; display: block; margin-bottom: 12px; }
+
+    textarea { width: 100%; background: #fff; border: 1px solid #ddd8d0; border-radius: 8px; padding: 16px; color: #1a1814; font-size: 16px; line-height: 1.7; resize: vertical; font-family: 'Crimson Text', Georgia, serif; outline: none; }
+
+    .format-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+    .thread-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    .length-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .format-card { background: #fff; border: 1px solid #ddd8d0; border-radius: 8px; padding: 14px 16px; cursor: pointer; text-align: left; color: #1a1814; transition: all 0.12s; font-family: inherit; width: 100%; }
+    .format-card.active { background: #1a1814; border-color: #1a1814; color: #f5f2ed; }
+    .card-icon { font-size: 20px; margin-bottom: 6px; display: block; }
+    .card-label { font-size: 14px; font-weight: 700; display: block; }
+    .card-sub { font-size: 11px; opacity: 0.55; margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; display: block; }
+
+    .thread-card { background: #fff; border: 1px solid #ddd8d0; border-radius: 8px; padding: 16px; cursor: pointer; text-align: left; color: #1a1814; transition: all 0.12s; font-family: inherit; width: 100%; }
+    .thread-card.active { background: #1a1814; border-color: #1a1814; color: #f5f2ed; }
+    .thread-tag { display: inline-block; font-size: 9px; letter-spacing: 2px; padding: 2px 7px; border-radius: 3px; margin-bottom: 8px; font-weight: 700; }
+    .tag-long { background: #fde8e0; color: #c8491a; }
+    .thread-card.active .tag-long { background: #c8491a; color: #fff; }
+    .tag-short { background: #e0f0e8; color: #2a7a4a; }
+    .thread-card.active .tag-short { background: #2a7a4a; color: #fff; }
+    .tag-medium { background: #e0e8f0; color: #4a6a9a; }
+    .thread-card.active .tag-medium { background: #4a6a9a; color: #fff; }
+    .thread-card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .thread-card-desc { font-size: 13px; opacity: 0.7; line-height: 1.4; margin-bottom: 8px; }
+    .thread-card-example { font-size: 12px; font-style: italic; opacity: 0.55; border-top: 1px solid #eee; padding-top: 8px; }
+    .thread-card.active .thread-card-example { border-color: rgba(255,255,255,0.15); }
+
+    #thread-section { display: none; }
+    #thread-section.visible { display: block; }
+
+    details summary { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #8a8070; cursor: pointer; user-select: none; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    .voice-inner { margin-top: 14px; display: grid; gap: 14px; }
+    .voice-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #8a8070; display: block; margin-bottom: 8px; }
+
+    #error-box { background: #fde8e0; border: 1px solid #f0b0a0; border-radius: 8px; padding: 12px 16px; color: #c8491a; font-size: 14px; margin-bottom: 16px; display: none; }
+
+    #generate-btn { width: 100%; background: #c8491a; color: #fff; border: none; border-radius: 8px; padding: 18px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Crimson Text', Georgia, serif; letter-spacing: 0.5px; transition: background 0.15s; }
+    #generate-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+    #output-section { margin-top: 40px; display: none; }
+    #output-section.visible { display: block; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .output-btns { display: flex; gap: 8px; }
+    .output-btns button { background: #fff; border: 1px solid #ddd8d0; color: #8a8070; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: inherit; }
+    #copy-btn.copied { background: #e0f0e8; color: #2a7a4a; border-color: #c0e0c8; }
+
+    #loading-box { background: #fff; border: 1px solid #ddd8d0; border-radius: 8px; padding: 60px; text-align: center; color: #aaa; display: none; }
+    #loading-box.visible { display: block; }
+
+    #output-box { background: #fff; border: 1px solid #ddd8d0; border-radius: 8px; padding: 28px 32px; font-size: 16px; line-height: 1.85; white-space: pre-wrap; max-height: 640px; overflow-y: auto; color: #1a1814; display: none; }
+    #output-box.visible { display: block; }
+
+    #footer-note { margin-top: 48px; text-align: center; font-size: 12px; color: #bbb; }
+
+    @media (max-width: 600px) {
+      #header { padding: 16px 20px; }
+      #main { padding: 28px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <div id="logo">Repurpose Engine</div>
+    <div id="logo-sub">Turn ideas into content</div>
+  </div>
+  <button id="api-btn">Set API Key</button>
+</div>
+
+<div id="modal-overlay">
+  <div id="modal">
+    <h2>Anthropic API Key</h2>
+    <p>Get yours at console.anthropic.com — stays in your browser only, never stored anywhere.</p>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." />
+    <div id="api-error">Needs a valid Anthropic key (starts with sk-ant-)</div>
+    <div class="modal-btns">
+      <button id="save-key-btn">Save</button>
+      <button id="cancel-modal-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="main">
+  <div class="section">
+    <label class="section-label">Your idea or content</label>
+    <textarea id="input-text" rows="5" placeholder="Drop a rough idea, paste a blog post, share a thought — anything goes."></textarea>
+  </div>
+
+  <div class="section">
+    <label class="section-label">Turn it into</label>
+    <div class="format-grid" id="format-grid"></div>
+  </div>
+
+  <div id="thread-section" class="section">
+    <label class="section-label">Thread Format</label>
+    <div class="thread-grid" id="thread-grid"></div>
+  </div>
+
+  <div class="section">
+    <label class="section-label">Length</label>
+    <div class="length-grid" id="length-grid"></div>
+  </div>
+
+  <details style="margin-bottom:36px">
+    <summary>Your Voice &amp; Background — optional but makes it 10x better ↓</summary>
+    <div class="voice-inner">
+      <div>
+        <label class="voice-label">Who you are + what you do</label>
+        <textarea id="background-text" rows="3" placeholder="e.g. I'm a 28-year-old ex-corporate turned online creator. I write about mental health, building online, and finding yourself in your 20s."></textarea>
+      </div>
+      <div>
+        <label class="voice-label">Paste an example of how you write</label>
+        <textarea id="voice-text" rows="3" placeholder="e.g. most people don't have a discipline problem. they have a clarity problem."></textarea>
+      </div>
+    </div>
+  </details>
+
+  <div id="error-box"></div>
+
+  <button id="generate-btn">Generate →</button>
+
+  <div id="output-section">
+    <div class="output-header">
+      <label class="section-label" style="margin-bottom:0">Output</label>
+      <div class="output-btns">
+        <button id="copy-btn">Copy all</button>
+        <button id="clear-btn">Clear</button>
+      </div>
+    </div>
+    <div id="loading-box">
+      <div style="font-size:28px;margin-bottom:12px">✦</div>
+      <div>Writing like a human...</div>
+    </div>
+    <div id="output-box"></div>
+  </div>
+
+  <div id="footer-note">Your API key never leaves your browser. No servers. Nothing stored.</div>
+</div>
+
+<script>
+var apiKey = "";
+var selectedFormat = "threads";
+var selectedThread = "long_listicle";
+var selectedLength = "medium";
+
+var OUTPUT_FORMATS = [
+  { id: "threads", label: "Threads Posts", icon: "🧵", platform: "threads" },
+  { id: "x_twitter", label: "X / Twitter", icon: "𝕏", platform: "x" },
+  { id: "instagram_post", label: "Instagram Post", icon: "📸", platform: "instagram" },
+  { id: "instagram_carousel", label: "Instagram Carousel", icon: "🎠", platform: "instagram" },
+  { id: "blog", label: "Blog Post", icon: "✍️", platform: "blog" },
+  { id: "youtube", label: "YouTube Script", icon: "▶️", platform: "video" },
+  { id: "newsletter", label: "Newsletter", icon: "📩", platform: "email" },
+  { id: "podcast", label: "Podcast Script", icon: "🎙️", platform: "audio" }
+];
+
+var THREAD_FORMATS = [
+  { id: "long_listicle", label: "Long-Form Listicle", tag: "long", icon: "📋", desc: "Numbered deep-dive. 8–12 points with context.", example: "\"I'm 26. Here are 21 truths that will change how you think...\"" },
+  { id: "transformation", label: "Transformation Thread", tag: "long", icon: "🔄", desc: "Before → After. Personal story arc with lessons.", example: "\"When I was 20: broke, depressed. Now I'm 26: thriving...\"" },
+  { id: "two_by_three", label: "2×3 Contrast", tag: "short", icon: "⚡", desc: "Two sets of 3 bullets. Contrast, compare, flip.", example: "\"Do more: X Y Z. Do less: X Y Z.\"" },
+  { id: "one_liner", label: "Heavy-Hitting One-Liner", tag: "short", icon: "🎯", desc: "One sentence that punches hard. No fluff.", example: "\"Everything gets easier the healthier your body is.\"" },
+  { id: "dont_instead", label: "Don't / Instead", tag: "short", icon: "↩️", desc: "Flip a common belief. Don't do X, do Y instead.", example: "\"Don't distract yourself. Instead: feel that tightness in your chest.\"" },
+  { id: "refute_belief", label: "Refute Popular Belief", tag: "medium", icon: "❌", desc: "Quote a popular idea. Destroy it. Offer the truth.", example: "\"'Do what makes you happy' is terrible advice.\"" }
+];
+
+var LENGTHS = [
+  { id: "short", label: "Short", sub: "Tight & punchy" },
+  { id: "medium", label: "Medium", sub: "Balanced" },
+  { id: "long", label: "Long", sub: "Full depth" }
+];
+
+function isThread() {
+  return selectedFormat === "threads" || selectedFormat === "x_twitter";
+}
+
+function renderFormats() {
+  var grid = document.getElementById("format-grid");
+  grid.innerHTML = "";
+  OUTPUT_FORMATS.forEach(function(f) {
+    var btn = document.createElement("button");
+    btn.className = "format-card" + (f.id === selectedFormat ? " active" : "");
+    btn.innerHTML = "<span class=\"card-icon\">" + f.icon + "</span><span class=\"card-label\">" + f.label + "</span><span class=\"card-sub\">" + f.platform + "</span>";
+    btn.onclick = function() {
+      selectedFormat = f.id;
+      renderFormats();
+      document.getElementById("thread-section").className = "section" + (isThread() ? " visible" : "");
+      updateBtn();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function renderThreadFormats() {
+  var grid = document.getElementById("thread-grid");
+  grid.innerHTML = "";
+  THREAD_FORMATS.forEach(function(f) {
+    var active = f.id === selectedThread;
+    var btn = document.createElement("button");
+    btn.className = "thread-card" + (active ? " active" : "");
+    btn.innerHTML =
+      "<span class=\"thread-tag tag-" + f.tag + "\">" + f.tag.toUpperCase() + "</span>" +
+      "<div class=\"thread-card-title\">" + f.icon + " " + f.label + "</div>" +
+      "<div class=\"thread-card-desc\">" + f.desc + "</div>" +
+      "<div class=\"thread-card-example\">" + f.example + "</div>";
+    btn.onclick = function() { selectedThread = f.id; renderThreadFormats(); updateBtn(); };
+    grid.appendChild(btn);
+  });
+}
+
+function renderLengths() {
+  var grid = document.getElementById("length-grid");
+  grid.innerHTML = "";
+  LENGTHS.forEach(function(l) {
+    var btn = document.createElement("button");
+    btn.className = "format-card" + (l.id === selectedLength ? " active" : "");
+    btn.innerHTML = "<span class=\"card-label\">" + l.label + "</span><span class=\"card-sub\">" + l.sub + "</span>";
+    btn.onclick = function() { selectedLength = l.id; renderLengths(); };
+    grid.appendChild(btn);
+  });
+}
+
+function updateBtn() {
+  var label = isThread()
+    ? (THREAD_FORMATS.find(function(f){ return f.id === selectedThread; }) || {label:""}).label + " Thread"
+    : (OUTPUT_FORMATS.find(function(f){ return f.id === selectedFormat; }) || {label:""}).label;
+  document.getElementById("generate-btn").textContent = "Generate " + label + " →";
+}
+
+function buildPrompt(outputFormat, threadFormat, length, background, voice) {
+  var baseRules = "\nWRITING RULES - NON-NEGOTIABLE:\n1. Grade 4 English. Short words. Short sentences. Real talk.\n2. Sound like texting a smart friend at 2am. Not LinkedIn.\n3. BANNED: \"In today's world\", \"Let's dive in\", \"Game-changer\", \"Leverage\", \"Delve\", \"It's important to note\", \"In conclusion\", \"At the end of the day\", \"Unlock your potential\", \"Journey\", \"Empower\"\n4. No filler. Every sentence earns its place.\n5. Use \"you\" and \"your\" constantly. Speak to one person.\n6. Use contractions. Incomplete sentences when they hit harder.\n7. Vary sentence length. Short punch. Then slightly longer. Then short again.\n8. Skip the obvious.\n9. Use numbers and specifics. Not \"many people\" — \"most 20-year-olds\".\n10. Press enter after 1-2 sentences. No big blocks of text.\n11. Active voice only.\n12. No adverbs: basically, literally, really, very, quite, somewhat, honestly, genuinely.\n13. Cut 20% of words without losing meaning.";
+
+  var voiceSection = "WRITER'S BACKGROUND:\n" + (background || "A creator who shares ideas from real experience.") + "\n\nHOW THEY SOUND (match this voice exactly):\n" + (voice || "Direct. No performance. Like thinking out loud.");
+
+  var lengthNote = "LENGTH: " + length + "\n- short = minimum words to land the idea. Ruthlessly trimmed.\n- medium = enough real context, not a word more.\n- long = full depth, multiple examples, still zero fluff.";
+
+  var threadInstructions = {
+    long_listicle: "FORMAT: Long-Form Listicle Thread (8-12 posts)\n- Post 1: Hook. Bold claim + credibility + promise.\n- Posts 2-10+: Each numbered point stands alone. Claim + 1-2 sentences. No fluff.\n- Final post: Mic drop conclusion + CTA. No \"in conclusion\".\n- Each point feels like its own post.",
+    transformation: "FORMAT: Transformation Thread (6-10 posts)\n- Post 1: Hook. Start with the \"before\" state. Vivid and honest.\n- Post 2: The gap. What changed? The turning point.\n- Posts 3-8: Specific things they did. Short, real, actionable.\n- Post 9: The \"after\" state — specific, grounded, not bragging.\n- Final post: The bigger truth. Why it matters for the reader. CTA.",
+    two_by_three: "FORMAT: 2x3 Contrast Post (1-2 posts)\n- Two groups of exactly 3 bullet points that contrast.\n- Group 1 label (e.g. \"Do more:\", \"Me at 20:\")\n- 3 short bullet points\n- Group 2 label (the contrast)\n- 3 short bullet points\n- Final line: One punchy conclusion. No fluff.",
+    one_liner: "FORMAT: Heavy-Hitting One-Liner (1 post)\n- ONE sentence. Maybe two.\n- An insight obvious in hindsight but nobody says out loud.\n- No setup. No explanation. Words carry all the weight.\n- Grade 4 reading level.",
+    dont_instead: "FORMAT: Don't / Instead Post (1-2 posts)\n- Set up the wrong instinct people have.\n- Don't: [3 things people wrongly do]\n- Instead: [3 things they should do]\n- Final line: One sentence that lands the lesson.",
+    refute_belief: "FORMAT: Refute Popular Belief (1-3 posts)\n- Post 1: Quote the popular belief. Then: \"Wrong.\" or \"Terrible advice.\"\n- Post 2: Explain WHY it's wrong. Short. Specific.\n- Post 3 (optional): What the truth actually is. End with a mic drop."
+  };
+
+  if (outputFormat === "threads" || outputFormat === "x_twitter") {
+    var charLimit = outputFormat === "x_twitter" ? "280 characters max per post" : "500 characters max per post (Threads allows more breathing room)";
+    var platformName = outputFormat === "x_twitter" ? "X / Twitter" : "Threads (Meta)";
+    var platformNote = outputFormat === "x_twitter" ? "X is fast. Short hits. Every word counts. Punchier than Threads." : "Threads is conversational and long-form friendly. You can go deeper.";
+    return "You are a world-class " + platformName + " content writer. You write posts that feel 100% human. Real. Raw. Direct. Not a marketer. Not AI.\n\nPLATFORM: " + platformName + "\nCHARACTER LIMIT: " + charLimit + "\n" + platformNote + "\n\n" + voiceSection + "\n\n" + lengthNote + "\n\n" + (threadInstructions[threadFormat] || threadInstructions.long_listicle) + "\n" + baseRules + "\n\nOUTPUT FORMAT:\n- Number each post: Post 1/, Post 2/, etc.\n- Blank line between each post.\n- Each post works standalone AND flows as a thread.\n- Do NOT add labels like \"[Hook]\" or \"[CTA]\" — just write the posts.\n\nNow write the thread. Make it real. Make it hit.";
+  }
+
+  if (outputFormat === "instagram_post") {
+    return "You are a world-class Instagram caption writer. 100% human. Not a marketer. Not AI.\n\nPLATFORM: Instagram Post Caption\n- First 2 lines = the hook. Must stop the scroll. Bold statement. No fluff.\n- Body: real talk, short paragraphs, line breaks between thoughts.\n- End with a question OR soft CTA.\n- Hashtags: 5-8 relevant ones at the very end.\n\n" + voiceSection + "\n\n" + lengthNote + "\n" + baseRules + "\n\nOUTPUT: Full caption including hashtags. No labels or brackets.\n\nNow write it. Human. Real. No fluff.";
+  }
+
+  if (outputFormat === "instagram_carousel") {
+    return "You are a world-class Instagram carousel writer. 100% human. Not a marketer. Not AI.\n\nPLATFORM: Instagram Carousel\n- Slide 1 (Cover): ONE bold statement. Max 8 words. Make them swipe.\n- Slides 2-8: Each slide = one idea. Short headline + 1-3 lines. Be ruthless.\n- Last slide (CTA): One action only. Save, share, follow, or comment.\n- Each slide stands alone as a screenshot.\n- Short sentences only. Use \"you\" on every slide if possible.\n\n" + voiceSection + "\n\n" + lengthNote + "\n" + baseRules + "\n\nOUTPUT FORMAT:\n--- SLIDE 1 ---\n[content]\n\n--- SLIDE 2 ---\n[content]\n\n(continue for each slide)\n\nNow write the carousel. Make every slide worth swiping for.";
+  }
+
+  var formatGuides = {
+    blog: "FORMAT: Blog Post\n- First line: bold statement hook. Not a question.\n- Short intro (2-3 sentences). Get to the point fast.\n- Conversational headers. \"Here's what nobody tells you\" not \"Section 2\".\n- Each section flows like a conversation. Short paragraphs.\n- Real ending. Not \"In conclusion\".",
+    youtube: "FORMAT: YouTube Script\n- Write like talking directly to camera.\n- No \"Hey guys welcome back.\" Start mid-thought.\n- Use [PAUSE], [B-ROLL: description] sparingly.\n- Conversational transitions.\n- End with a clear specific action for the viewer.",
+    newsletter: "FORMAT: Email Newsletter\n- First line: Subject line (like a text to a friend, not clickbait)\n- Write to ONE person you know.\n- Personal, direct, feels like a real email not a broadcast.\n- Sign off naturally. No \"Best regards\".",
+    podcast: "FORMAT: Podcast Script\n- Write for the ear. Short sentences. Natural rhythm.\n- Host speaks to the listener like they're in the room.\n- Use [PAUSE] and [MUSIC] cues sparingly.\n- Natural transitions. No \"moving on to our next segment\"."
+  };
+
+  return "You are a world-class content writer. You write content that feels 100% human. Not AI. Not a marketer.\n\n" + voiceSection + "\n\n" + lengthNote + "\n\n" + (formatGuides[outputFormat] || "") + "\n" + baseRules + "\n\nNow write the content. Human. Real. No fluff.";
+}
+
+document.getElementById("api-btn").onclick = function() {
+  document.getElementById("modal-overlay").classList.add("open");
+  document.getElementById("api-error").style.display = "none";
+};
+document.getElementById("cancel-modal-btn").onclick = function() {
+  document.getElementById("modal-overlay").classList.remove("open");
+};
+document.getElementById("modal-overlay").onclick = function(e) {
+  if (e.target === document.getElementById("modal-overlay")) {
+    document.getElementById("modal-overlay").classList.remove("open");
+  }
+};
+document.getElementById("save-key-btn").onclick = function() {
+  var val = document.getElementById("api-key-input").value.trim();
+  if (val.startsWith("sk-ant-")) {
+    apiKey = val;
+    document.getElementById("modal-overlay").classList.remove("open");
+    var btn = document.getElementById("api-btn");
+    btn.textContent = "✓ Key set";
+    btn.classList.add("saved");
+  } else {
+    document.getElementById("api-error").style.display = "block";
+  }
+};
+
+document.getElementById("generate-btn").onclick = async function() {
+  if (!apiKey) { document.getElementById("modal-overlay").classList.add("open"); return; }
+  var input = document.getElementById("input-text").value.trim();
+  if (!input) { showError("Add your idea or content first."); return; }
+
+  hideError();
+  document.getElementById("generate-btn").disabled = true;
+  document.getElementById("generate-btn").textContent = "Writing...";
+  document.getElementById("output-section").classList.add("visible");
+  document.getElementById("loading-box").classList.add("visible");
+  document.getElementById("output-box").classList.remove("visible");
+  document.getElementById("output-box").textContent = "";
+
+  var background = document.getElementById("background-text").value.trim();
+  var voice = document.getElementById("voice-text").value.trim();
+  var systemPrompt = buildPrompt(selectedFormat, selectedThread, selectedLength, background, voice);
+
+  try {
+    var res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5-20251001",
+        max_tokens: 2000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: "Here's my content/idea:\n\n" + input }]
+      })
+    });
+
+    var data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error && data.error.message ? data.error.message : "API error: " + res.status);
+    var text = (data.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("") || "";
+    if (!text) throw new Error("Empty response. Try again.");
+
+    document.getElementById("loading-box").classList.remove("visible");
+    document.getElementById("output-box").textContent = text;
+    document.getElementById("output-box").classList.add("visible");
+  } catch(e) {
+    document.getElementById("loading-box").classList.remove("visible");
+    showError(e.message || "Something went wrong. Check your API key.");
+  }
+
+  document.getElementById("generate-btn").disabled = false;
+  updateBtn();
+};
+
+document.getElementById("copy-btn").onclick = function() {
+  var text = document.getElementById("output-box").textContent;
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.getElementById("copy-btn");
+    btn.textContent = "✓ Copied";
+    btn.classList.add("copied");
+    setTimeout(function(){ btn.textContent = "Copy all"; btn.classList.remove("copied"); }, 2000);
+  });
+};
+
+document.getElementById("clear-btn").onclick = function() {
+  document.getElementById("output-box").textContent = "";
+  document.getElementById("output-box").classList.remove("visible");
+  document.getElementById("output-section").classList.remove("visible");
+};
+
+function showError(msg) { var b = document.getElementById("error-box"); b.textContent = msg; b.style.display = "block"; }
+function hideError() { document.getElementById("error-box").style.display = "none"; }
+
+renderFormats();
+renderThreadFormats();
+renderLengths();
+updateBtn();
+</script>
+</body>
+</html>
